@@ -50,10 +50,12 @@ const LandingPage = () => {
   usePageMotion();
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay />
       <main id="main">
         <section className={cx("hero")} aria-labelledby="hero-title">
           <img src={assetUrl("./images/hero-bg.webp")} alt="" />
+          <div className={cx("hero-shade")} />
+          <div className={cx("hero-fade")} />
           <div className={cx("container", "hero-layout")}>
             <div className={cx("hero-copy")}>
               <h1 id="hero-title">
