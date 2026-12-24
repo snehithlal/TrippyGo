@@ -13,40 +13,15 @@ import { cx } from "../styles";
 import { assetUrl } from "../utils/assetUrl";
 import { generalEnquiryUrl, rateFor, rateUnit } from "../utils/enquiry";
 import PackageDialog from "./PackageDialog";
+import {
+  ALL,
+  categoryPath,
+  categorySlug as slugFor,
+  listCategories,
+  matchesCategory,
+} from "../utils/categories";
 
 const HOME_LIMIT = 6;
-const ALL = "All trips";
-
-const matchesCategory = (item: TourPackage, category: string) => {
-  const name = category.toLowerCase();
-  if (name === ALL.toLowerCase()) return true;
-  if (name === "india" || name === "international")
-    return (item.region ?? "India").toLowerCase() === name;
-  if (name === "couples") return item.forCouples === true;
-  return [item.category, ...(item.tags ?? [])].some(
-    (value) => value.trim().toLowerCase() === name,
-  );
-};
-
-const listCategories = (items: TourPackage[]) => {
-  const names = new Map<string, string>();
-  [
-    ALL,
-    "India",
-    "International",
-    ...items.map((item) => item.category),
-    ...items.flatMap((item) => item.tags ?? []),
-    "Couples",
-  ]
-    .map((name) => name.trim())
-    .filter(Boolean)
-    .forEach((name) => {
-      if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
-    });
-  return [...names.values()].filter((name) =>
-    items.some((item) => matchesCategory(item, name)),
-  );
-};
 
 type Sort = "recommended" | "price" | "duration";
 
@@ -64,12 +39,11 @@ const Packages = ({
   const [sort, setSort] = useState<Sort>("recommended");
 
   const categories = useMemo(() => listCategories(items), [items]);
-  const requested = (searchParams.get("category") || categorySlug || ALL)
-    .toLowerCase()
-    .replace(/-/g, " ");
+  const requested = slugFor(
+    searchParams.get("category") || categorySlug || ALL,
+  );
   const category =
-    (isInnerPage &&
-      categories.find((name) => name.toLowerCase() === requested)) ||
+    (isInnerPage && categories.find((name) => slugFor(name) === requested)) ||
     ALL;
   const couple = category === "Couples";
   const cardRate = couple ? "couple" : "land";
@@ -127,11 +101,8 @@ const Packages = ({
             key={name}
             className={cx("filter")}
             aria-current={isInnerPage && category === name ? "true" : undefined}
-            to={
-              name === ALL
-                ? "/packages"
-                : `/packages?category=${encodeURIComponent(name)}`
-            }
+            to={categoryPath(name)}
+            state={{ keepScroll: isInnerPage }}
           >
             {name}
           </Link>

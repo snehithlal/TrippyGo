@@ -5,3 +5,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# The admin sign-in page should not appear in search results.
+/admin
+  X-Robots-Tag: noindex, nofollow

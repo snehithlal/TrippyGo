@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 
 const defaultUrl = "https://snehithlal.github.io/TrippyGo/";
 const dist = new URL("../dist/", import.meta.url);
@@ -7,7 +7,10 @@ const dist = new URL("../dist/", import.meta.url);
 // Set SITE_URL to the public address (workers.dev or your own domain).
 const siteUrl = process.env.SITE_URL?.replace(/\/*$/, "/");
 if (siteUrl) {
-  for (const name of ["index.html", "sitemap.xml", "robots.txt"]) {
+  const pages = (await readdir(dist, { recursive: true })).filter((name) =>
+    name.endsWith(".html"),
+  );
+  for (const name of [...pages, "sitemap.xml", "robots.txt"]) {
     const file = new URL(name, dist);
     const text = await readFile(file, "utf8");
     await writeFile(file, text.replaceAll(defaultUrl, siteUrl));

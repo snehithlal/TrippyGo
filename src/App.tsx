@@ -20,6 +20,7 @@ import PackagesPage from "./components/PackagesPage";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
 import { faqs, gallery, site } from "./data/content";
+import { metaFor } from "./seo";
 import usePageMotion from "./hooks/usePageMotion";
 import { cx } from "./styles";
 import { assetUrl } from "./utils/assetUrl";
@@ -196,8 +197,16 @@ const adminRoute = configuredAdminRoute
   : undefined;
 
 const ScrollToTop = () => {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, state } = useLocation();
   const navigationType = useNavigationType();
+
+  useEffect(() => {
+    const { title, description } = metaFor(pathname);
+    document.title = title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", description);
+  }, [pathname]);
 
   useEffect(() => {
     if (hash) {
@@ -205,7 +214,7 @@ const ScrollToTop = () => {
       return;
     }
     // Leave Back/Forward to the browser so visitors return to their place.
-    if (navigationType === "POP") return;
+    if (navigationType === "POP" || state?.keepScroll) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     // Only a new page or section should move the scroll position.
     // eslint-disable-next-line react-hooks/exhaustive-deps

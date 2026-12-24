@@ -15,14 +15,12 @@ const app = (
   </React.StrictMode>
 );
 
-// Only the plain homepage is prerendered; GitHub Pages serves that same markup
-// for every other URL, so those must render fresh instead of hydrating.
+// The build writes HTML for the public pages and marks which one each file
+// holds. Any other URL gets a fallback file, so it renders fresh.
 const { pathname, search, hash } = window.location;
+const path = `/${pathname.slice(import.meta.env.BASE_URL.length)}`;
 const isPrerendered =
-  root.hasChildNodes() &&
-  pathname === import.meta.env.BASE_URL &&
-  !search &&
-  !hash;
+  root.dataset.prerendered === path.replace(/(.)\/$/, "$1") && !search && !hash;
 
 if (isPrerendered) hydrateRoot(root, app);
 else createRoot(root).render(app);
