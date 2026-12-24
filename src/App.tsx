@@ -79,18 +79,6 @@ const LandingPage = () => {
               </a>
             </div>
           </div>
-          <div className={cx("hero-collage")}>
-            <img
-              className={cx("hero-photo")}
-              src={assetUrl(site.heroImage)}
-              alt="A warmly lit treehouse tucked into a green forest"
-            />
-            <img
-              className={cx("hero-photo-small")}
-              src={assetUrl("./images/woodland-stay.webp")}
-              alt="An A-frame woodland stay"
-            />
-          </div>
         </section>
 
         <PackageGallery />
