@@ -2,9 +2,10 @@ import handler, {
   type ApiRequest,
   type ApiResponse,
 } from "../serverless/contentHandler";
+import { isScannerPath, securityHeaders } from "./security";
 
-// Cloudflare Worker entry. Static files are served by Cloudflare directly;
-// only /api/* reaches this code, which adapts it to the shared API handler.
+// Cloudflare Worker entry. Static files are served by Cloudflare directly; only
+// /api/* and probe paths (see wrangler.jsonc) reach this code.
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   LOGIN_LIMITER?: {
@@ -15,7 +16,10 @@ type Env = {
 const MAX_BODY_CHARS = 4_500_000;
 
 const toResponse = () => {
-  const headers = new Headers({ "Cache-Control": "no-store" });
+  const headers = new Headers({
+    ...securityHeaders,
+    "Cache-Control": "no-store",
+  });
   let status = 200;
   let body: string | null = null;
   const res = {
@@ -50,8 +54,14 @@ const readDeployedCommit = async (env: Env, origin: string) => {
 const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname !== "/api" && !url.pathname.startsWith("/api/"))
+    if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) {
+      if (isScannerPath(url.pathname))
+        return new Response("Not found", {
+          status: 404,
+          headers: securityHeaders,
+        });
       return env.ASSETS.fetch(request);
+    }
 
     // Slow down password guessing: a few attempts a minute for each address.
     if (url.pathname === "/api/auth/login" && request.method === "POST") {

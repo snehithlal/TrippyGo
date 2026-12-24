@@ -43,6 +43,34 @@ describe("Cloudflare worker", () => {
     expect(await session.json()).toEqual({ data: true });
   });
 
+  it("answers probe paths with 404 and leaves real routes alone", async () => {
+    const get = async (path: string) =>
+      (await worker.fetch(new Request(`${site}${path}`), env)).status;
+    for (const path of [
+      "/.env",
+      "/.git/config",
+      "/.ssh/id_rsa",
+      "/.aws/credentials",
+      "/wp-login.php",
+      "/blog/wp-admin/",
+      "/backup.sql",
+      "/wrangler.jsonc",
+    ])
+      expect(await get(path), path).toBe(404);
+    for (const path of [
+      "/",
+      "/packages/nature",
+      "/admin",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/version.json",
+      "/theme.js",
+      "/.well-known/security.txt",
+      "/images/hero-bg.webp",
+    ])
+      expect(await get(path), path).toBe(200);
+  });
+
   it("stops repeated sign-in attempts", async () => {
     configure();
     let attempts = 0;

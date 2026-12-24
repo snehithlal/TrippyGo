@@ -6,6 +6,11 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   { ignores: ["dist/**", "node_modules/**", "coverage/**", ".wrangler/**"] },
+  {
+    files: ["public/**/*.js"],
+    languageOptions: { globals: globals.browser },
+    rules: { "no-empty": ["error", { allowEmptyCatch: true }] },
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
