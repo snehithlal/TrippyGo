@@ -67,6 +67,8 @@
   box-shadow: 0 16px 55px #283e2e12;
 }
 .admin-back {
+  display: flex;
+  width: fit-content;
   margin-bottom: 48px;
 }
 .admin-form,
