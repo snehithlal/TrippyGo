@@ -1,6 +1,80 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf8f1;
+  --color-forest: #243f32;
+  --color-gold: #e6bc72;
+  --color-muted: #6c7566;
+  --color-line: #e0e4d8;
+
+  --font-sans: DM Sans, sans-serif;
+  --font-display: DM Serif Display, Georgia, serif;
+  --font-handwritten: Caveat, cursive;
+
+  --animate-hero-arrive: hero-arrive 0.85s ease-out both;
+  --animate-detail-open: detail-open 0.3s ease-out;
+  --animate-package-enter: package-enter 0.5s both;
+  --animate-dialog-enter: dialog-enter 0.25s ease-out;
+
+  @keyframes hero-arrive {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes detail-open {
+    from {
+      opacity: 0;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes package-enter {
+    from {
+      opacity: 0.3;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes dialog-enter {
+    from {
+      opacity: 0;
+      transform: translateY(15px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 @layer base {
   :root {

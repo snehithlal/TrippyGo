@@ -265,7 +265,7 @@ const Packages = ({
           <div className="mb-6 flex items-center justify-between">
             <Link
               to="/#packages"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 backdrop-blur-sm px-4 py-2 text-xs font-semibold text-[#e8e0cc] transition-colors hover:border-gold hover:text-gold hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 backdrop-blur-xs px-4 py-2 text-xs font-semibold text-[#e8e0cc] transition-colors hover:border-gold hover:text-gold hover:bg-white/10"
             >
               <ArrowLeft size={14} /> Back to home
             </Link>
@@ -316,7 +316,7 @@ const Packages = ({
           <div className="mb-8 block md:hidden">
             <Link
               to="/packages"
-              className="group mb-5 flex items-center justify-between rounded-2xl border border-white/15 bg-gradient-to-r from-gold/15 via-[#0d1c14]/85 to-[#0d1c14]/85 p-4 backdrop-blur-md shadow-[0_8px_25px_#00000050] transition-all hover:border-gold/50 active:scale-[0.98]"
+              className="group mb-5 flex items-center justify-between rounded-2xl border border-white/15 bg-linear-to-r from-gold/15 via-[#0d1c14]/85 to-[#0d1c14]/85 p-4 backdrop-blur-md shadow-[0_8px_25px_#00000050] transition-all hover:border-gold/50 active:scale-[0.98]"
             >
               <div className="flex items-center gap-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-gold/40 bg-gold/15 text-gold">
@@ -358,8 +358,8 @@ const Packages = ({
                     className="absolute inset-0 h-full w-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-105"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08120bf2] via-[#08120b60] to-transparent" />
-                  <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-transform group-hover:rotate-45">
+                  <div className="absolute inset-0 bg-linear-to-t from-[#08120bf2] via-[#08120b60] to-transparent" />
+                  <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-white/20 text-white backdrop-blur-xs transition-transform group-hover:rotate-45">
                     <ArrowUpRight size={13} />
                   </span>
                   <div className="relative z-10 text-left">

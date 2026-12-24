@@ -4,12 +4,12 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Heart,
-  Instagram,
   Menu,
   MoveUpRight,
   X,
   Infinity as InfinityIcon,
 } from "lucide-react";
+import InstagramIcon from "./InstagramIcon";
 import { packages, sortPackages } from "../data/packages";
 import { site } from "../data/content";
 import { cx } from "../styles";
@@ -163,7 +163,7 @@ const PackagesPage = () => {
               rel="noreferrer"
               aria-label="TrippyGo on Instagram"
             >
-              <Instagram size={19} />
+              <InstagramIcon size={19} />
             </a>
             <a href="#home" aria-label="Back to top">
               <MoveUpRight size={22} />

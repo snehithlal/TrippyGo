@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Menu,
@@ -6,7 +6,6 @@ import {
   Compass,
   Leaf,
   Heart,
-  Instagram,
   MoveUpRight,
   SlidersHorizontal,
   Infinity as InfinityIcon,
@@ -17,13 +16,15 @@ import {
   Plane,
   MessageCircle,
 } from "lucide-react";
+import InstagramIcon from "./components/InstagramIcon";
 import { site, faqs, gallery } from "./data/content";
 import { cx } from "./styles";
 import { Route, Routes, useLocation } from "react-router-dom";
 import PackageGallery from "./components/PackageGallery";
 import PackagesPage from "./components/PackagesPage";
-import AdminApp from "./admin/AdminApp";
 import usePageMotion from "./hooks/usePageMotion";
+
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const Brand = () => {
   return (
@@ -239,7 +240,7 @@ const LandingPage = () => {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Instagram size={18} />
+                <InstagramIcon size={18} />
                 {site.handle}
                 <ArrowUpRight size={18} />
               </a>
@@ -255,7 +256,7 @@ const LandingPage = () => {
                 >
                   <div className={cx("social-image")}>
                     <img src={item.image} alt={item.alt} loading="lazy" />
-                    <Instagram size={19} />
+                    <InstagramIcon size={19} />
                   </div>
                   <div className={cx("social-caption")}>
                     <span>{item.type}</span>
@@ -343,7 +344,7 @@ const LandingPage = () => {
               rel="noreferrer"
               aria-label="TrippyGo on Instagram"
             >
-              <Instagram size={19} />
+              <InstagramIcon size={19} />
             </a>
             <a href="#home" aria-label="Back to top">
               <MoveUpRight size={22} />
@@ -390,7 +391,7 @@ const ScrollToTop = () => {
 };
 
 export const BackgroundCanvas = () => {
-  const bgUrl = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/images/hero-bg.jpg`;
+  const bgUrl = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/images/hero-bg.webp`;
   return (
     <div
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
@@ -402,8 +403,8 @@ export const BackgroundCanvas = () => {
         className="h-full w-full object-cover object-[center_30%]"
         loading="eager"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#08120b]/75 via-[#08120b]/60 via-[35%] to-[#060e08]/95" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_transparent_20%,_#060e08_90%)] opacity-70" />
+      <div className="absolute inset-0 bg-linear-to-b from-[#08120b]/75 via-[#08120b]/60 via-35% to-[#060e08]/95" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_20%,#060e08_90%)] opacity-70" />
     </div>
   );
 };
@@ -413,7 +414,16 @@ const App = () => (
     <BackgroundCanvas />
     <ScrollToTop />
     <Routes>
-      {adminRoute && <Route path={adminRoute} element={<AdminApp />} />}
+      {adminRoute && (
+        <Route
+          path={adminRoute}
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="/packages" element={<PackagesPage />} />
       <Route path="/packages/:categorySlug" element={<PackagesPage />} />
       <Route path="*" element={<LandingPage />} />
