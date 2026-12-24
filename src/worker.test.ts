@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../worker/index";
 
 const env = {
@@ -16,6 +16,19 @@ const login = (password: string, origin = site) =>
   );
 
 describe("Cloudflare worker", () => {
+  // Build machines may have real settings in their environment; ignore them.
+  beforeEach(() => {
+    for (const name of [
+      "ADMIN_PASSWORD",
+      "SESSION_SECRET",
+      "ALLOWED_ORIGIN",
+      "GITHUB_OWNER",
+      "GITHUB_REPO",
+      "GITHUB_BRANCH",
+      "GITHUB_TOKEN",
+    ])
+      vi.stubEnv(name, "");
+  });
   afterEach(() => vi.unstubAllEnvs());
 
   const configure = () => {
