@@ -42,4 +42,5 @@ change because it shares the site's origin.
 - 10 ms CPU per API request. Test an admin upload with a large image.
 - 50 outgoing requests per API request. The admin reads one file per package,
   so this needs rework at roughly 35 packages.
-- The login has no rate limit, so the password must be strong.
+- Sign-in allows five attempts a minute for each address. Cloudflare counts
+  these per location and approximately, so the password must still be strong.

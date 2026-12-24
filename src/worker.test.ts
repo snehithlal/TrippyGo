@@ -43,6 +43,26 @@ describe("Cloudflare worker", () => {
     expect(await session.json()).toEqual({ data: true });
   });
 
+  it("stops repeated sign-in attempts", async () => {
+    configure();
+    let attempts = 0;
+    const limiter = { limit: async () => ({ success: ++attempts <= 2 }) };
+    const attempt = () =>
+      worker.fetch(
+        new Request(`${site}/api/auth/login`, {
+          method: "POST",
+          headers: { Origin: site },
+          body: JSON.stringify({ password: "guess" }),
+        }),
+        { ...env, LOGIN_LIMITER: limiter },
+      );
+    expect((await attempt()).status).toBe(401);
+    expect((await attempt()).status).toBe(401);
+    const blocked = await attempt();
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("Retry-After")).toBe("60");
+  });
+
   it("rejects a wrong password and a foreign origin", async () => {
     configure();
     expect((await login("wrong")).status).toBe(401);

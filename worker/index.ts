@@ -7,6 +7,9 @@ import handler, {
 // only /api/* reaches this code, which adapts it to the shared API handler.
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  LOGIN_LIMITER?: {
+    limit: (options: { key: string }) => Promise<{ success: boolean }>;
+  };
 };
 
 const MAX_BODY_CHARS = 4_500_000;
@@ -49,6 +52,17 @@ const worker = {
     const url = new URL(request.url);
     if (url.pathname !== "/api" && !url.pathname.startsWith("/api/"))
       return env.ASSETS.fetch(request);
+
+    // Slow down password guessing: a few attempts a minute for each address.
+    if (url.pathname === "/api/auth/login" && request.method === "POST") {
+      const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
+      const limit = await env.LOGIN_LIMITER?.limit({ key });
+      if (limit && !limit.success)
+        return Response.json(
+          { error: "Too many attempts. Wait a minute and try again." },
+          { status: 429, headers: { "Retry-After": "60" } },
+        );
+    }
 
     let body: unknown;
     if (request.method === "POST" || request.method === "PUT") {
