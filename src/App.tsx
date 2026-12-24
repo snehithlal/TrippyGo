@@ -163,6 +163,12 @@ const LandingPage = () => {
           aria-labelledby="contact-title"
         >
           <div className={cx("contact-panel")} data-reveal>
+            {/* Unsplash: golden sunset over a coastal road */}
+            <img
+              src="https://images.unsplash.com/photo-1782067233578-5b8a3822c005?auto=format&fit=crop&w=2400&q=80"
+              alt=""
+              loading="lazy"
+            />
             <h2 id="contact-title">Where to next?</h2>
             <p>Tell us where your mind wanders. We’ll help you get there.</p>
             <a
