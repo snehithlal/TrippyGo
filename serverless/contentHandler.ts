@@ -27,6 +27,14 @@ export type ApiResponse = ServerResponse & {
 class RequestError extends Error {
   status = 400;
 }
+class GitHubError extends Error {
+  constructor(
+    readonly upstreamStatus: number,
+    message: string,
+  ) {
+    super(`GitHub API (${upstreamStatus}): ${message}`);
+  }
+}
 const repoConfig = () => {
   const {
     GITHUB_OWNER: owner,
@@ -45,8 +53,29 @@ const secret = () => {
 };
 const json = (res: ApiResponse, status: number, body: unknown) =>
   res.status(status).json(body);
-const safeError = (error: unknown) =>
-  error instanceof Error ? error.message : "Unexpected API error.";
+// Internal details stay in the server log; the browser gets a short message.
+const failure = (res: ApiResponse, error: unknown) => {
+  if (error instanceof RequestError)
+    return json(res, error.status, { error: error.message });
+  if (error instanceof URIError)
+    return json(res, 400, { error: "Invalid request." });
+  console.error("Content API request failed:", error);
+  return json(res, 500, {
+    error:
+      error instanceof GitHubError
+        ? `GitHub request failed (${error.upstreamStatus}). Check the server logs.`
+        : "Something went wrong. Please try again.",
+  });
+};
+// Compare digests so the response time says nothing about the password.
+const passwordMatches = (given: string) => {
+  const digest = (value: string) =>
+    createHmac("sha256", secret()).update(value).digest();
+  return timingSafeEqual(
+    digest(given),
+    digest(process.env.ADMIN_PASSWORD ?? ""),
+  );
+};
 const apiRequest = async <T>(
   path: string,
   init: RequestInit = {},
@@ -69,8 +98,9 @@ const apiRequest = async <T>(
   );
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
-    throw new Error(
-      `GitHub API (${response.status}): ${(data as { message?: string }).message || "request failed"}`,
+    throw new GitHubError(
+      response.status,
+      (data as { message?: string }).message || "request failed",
     );
   return data as T;
 };
@@ -499,10 +529,11 @@ const handlePackageOrder = async (req: ApiRequest, res: ApiResponse) => {
 
 const handler = async (req: ApiRequest, res: ApiResponse) => {
   const origin = req.headers.origin;
+  // Localhost is trusted only where the API has no site of its own.
   const allowedOrigin =
     origin && origin === req.selfOrigin
       ? origin
-      : process.env.ALLOWED_ORIGIN || "http://localhost:5173";
+      : process.env.ALLOWED_ORIGIN || req.selfOrigin || "http://localhost:5173";
   if (origin && origin !== allowedOrigin)
     return json(res, 403, { error: "This origin is not allowed." });
   if (
@@ -533,7 +564,7 @@ const handler = async (req: ApiRequest, res: ApiResponse) => {
       secret();
       if (
         typeof req.body?.password !== "string" ||
-        req.body.password !== process.env.ADMIN_PASSWORD
+        !passwordMatches(req.body.password)
       )
         return json(res, 401, { error: "Incorrect password." });
       setCookie(res, issueSession(), 60 * 60 * 12, Boolean(req.selfOrigin));
@@ -570,10 +601,7 @@ const handler = async (req: ApiRequest, res: ApiResponse) => {
       );
     return json(res, 404, { error: "Not found." });
   } catch (error) {
-    console.error("Content API request failed:", error);
-    return json(res, error instanceof RequestError ? error.status : 500, {
-      error: safeError(error),
-    });
+    return failure(res, error);
   }
 };
 

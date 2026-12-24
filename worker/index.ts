@@ -13,7 +13,29 @@ type Env = {
   };
 };
 
-const MAX_BODY_CHARS = 4_500_000;
+const MAX_BODY_BYTES = 4_500_000;
+// Sign-in and sign-out need only a few bytes.
+const MAX_AUTH_BODY_BYTES = 10_000;
+
+// Stops reading as soon as the limit is passed, whatever the headers claim.
+const readBody = async (request: Request, limit: number) => {
+  if (Number(request.headers.get("Content-Length")) > limit) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+};
 
 const toResponse = () => {
   const headers = new Headers({
@@ -76,8 +98,13 @@ const worker = {
 
     let body: unknown;
     if (request.method === "POST" || request.method === "PUT") {
-      const text = await request.text();
-      if (text.length > MAX_BODY_CHARS)
+      const text = await readBody(
+        request,
+        url.pathname.startsWith("/api/auth/")
+          ? MAX_AUTH_BODY_BYTES
+          : MAX_BODY_BYTES,
+      );
+      if (text === null)
         return Response.json(
           { error: "The request is too large." },
           { status: 413 },

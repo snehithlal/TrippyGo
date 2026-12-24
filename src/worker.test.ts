@@ -71,6 +71,32 @@ describe("Cloudflare worker", () => {
       expect(await get(path), path).toBe(200);
   });
 
+  it("refuses oversized sign-in requests", async () => {
+    configure();
+    expect((await login("x".repeat(20_000))).status).toBe(413);
+  });
+
+  it("hides internal error details", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await login("test-password");
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      error: "Something went wrong. Please try again.",
+    });
+    configure();
+    const malformed = await worker.fetch(
+      new Request(`${site}/api/packages/%E0%A4%A`),
+      env,
+    );
+    expect(malformed.status).toBe(400);
+  });
+
+  it("does not trust localhost on the hosted site", async () => {
+    configure();
+    const response = await login("test-password", "http://localhost:5173");
+    expect(response.status).toBe(403);
+  });
+
   it("stops repeated sign-in attempts", async () => {
     configure();
     let attempts = 0;
