@@ -14,7 +14,9 @@ export const site: SiteContent = {
   email: "trippygo.in@gmail.com",
   tagline: "Pack your Dreams",
   logo: "./images/trippygo-logo.webp",
-  heroImage: "./images/forest-treehouse.webp",
+  // Unsplash: islands and hills along a coast at golden hour
+  heroImage:
+    "https://images.unsplash.com/photo-1755020474905-c5c9072f164d?auto=format&fit=crop",
 };
 export const trips: Destination[] = [
   {

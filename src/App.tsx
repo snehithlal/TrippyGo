@@ -54,7 +54,15 @@ const LandingPage = () => {
       <SiteHeader overlay />
       <main id="main">
         <section className={cx("hero")} aria-labelledby="hero-title">
-          <img src={assetUrl("./images/hero-bg.webp")} alt="" />
+          <img
+            src={`${site.heroImage}&w=2400&q=80`}
+            srcSet={[1200, 1600, 2400]
+              .map((width) => `${site.heroImage}&w=${width}&q=80 ${width}w`)
+              .join(", ")}
+            sizes="(min-width: 768px) 100vw, 1200px"
+            alt=""
+            fetchPriority="high"
+          />
           <div className={cx("hero-shade")} />
           <div className={cx("hero-fade")} />
           <div className={cx("container", "hero-layout")}>
