@@ -7,3 +7,10 @@ dist/
 .env.*.local
 .wrangler/
 .dev.vars
+
+# Any other environment or key files; the example stays tracked.
+.env.*
+!.env.example
+.dev.vars.*
+*.pem
+*.key
