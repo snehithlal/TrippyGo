@@ -50,7 +50,11 @@ try {
     const markup = renderToString(
       React.createElement(
         StaticRouter,
-        { location: path },
+        // Links must carry the base path GitHub Pages serves the site under.
+        {
+          basename: vite.config.base,
+          location: vite.config.base + path.slice(1),
+        },
         React.createElement(App),
       ),
     );
