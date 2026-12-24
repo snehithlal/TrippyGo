@@ -4,7 +4,7 @@ This guide is for previewing the website and working on its admin interface on y
 
 ## Requirements
 
-- Node.js 22.13 or later
+- Node.js 26, pinned in `.nvmrc` (minimum 22.13)
 - npm
 
 ## Start the website

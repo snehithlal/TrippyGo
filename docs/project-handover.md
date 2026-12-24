@@ -85,7 +85,7 @@ The public site bundles package JSON at build time; it does not query the API fo
 
 ## Build and quality checks
 
-Use Node.js 22.13 or later. The usual validation sequence is:
+Use Node.js 26, pinned in `.nvmrc` (minimum 22.13). The usual validation sequence is:
 
 ```sh
 npm ci

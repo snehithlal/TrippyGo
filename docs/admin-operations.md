@@ -37,7 +37,7 @@ The public rate is informational. Confirm dates, availability, occupancy, taxes,
 
 ## Local development
 
-Use Node.js 22 or later:
+Use Node.js 26 (pinned in `.nvmrc`):
 
 ```sh
 npm ci

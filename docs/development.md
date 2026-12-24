@@ -2,7 +2,7 @@
 
 ## Local development
 
-Use Node.js 22.13 or later, matching the current linting and test tooling. The GitHub Actions workflow uses Node 22.
+Use Node.js 26, pinned in `.nvmrc` (minimum 22.13). The GitHub Actions workflow reads the same file.
 
 ```sh
 npm ci
