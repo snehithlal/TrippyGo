@@ -10,6 +10,9 @@ type Changes = {
   delete?: boolean;
 }[];
 export type ApiRequest = IncomingMessage & {
+  // Set only by the Cloudflare Worker, where site and API share one origin.
+  selfOrigin?: string;
+  deployedCommit?: () => Promise<string | undefined>;
   body?: {
     password?: unknown;
     package?: unknown;
@@ -57,6 +60,8 @@ const apiRequest = async <T>(
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${config.token}`,
         "X-GitHub-Api-Version": "2022-11-28",
+        // GitHub rejects requests without this; Workers do not add it.
+        "User-Agent": "TrippyGo-admin",
         ...(init.body ? { "Content-Type": "application/json" } : {}),
         ...init.headers,
       },
@@ -96,10 +101,15 @@ const isAuthenticated = (req: ApiRequest) => {
     return false;
   }
 };
-const setCookie = (res: ApiResponse, value: string, maxAge: number) => {
+const setCookie = (
+  res: ApiResponse,
+  value: string,
+  maxAge: number,
+  sameOrigin: boolean,
+) => {
   res.setHeader(
     "Set-Cookie",
-    `trippygo_admin=${value}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=${maxAge}`,
+    `trippygo_admin=${value}; Path=/; HttpOnly; Secure; SameSite=${sameOrigin ? "Strict" : "None"}; Max-Age=${maxAge}`,
   );
 };
 const validatePackage = (value: unknown): TourPackage => {
@@ -187,7 +197,9 @@ const readPackages = async (): Promise<TourPackage[]> => {
     files
       .filter((file) => file.name.endsWith(".json"))
       .map(async (file) => {
-        const response = await fetch(file.download_url);
+        const response = await fetch(file.download_url, {
+          headers: { "User-Agent": "TrippyGo-admin" },
+        });
         if (!response.ok)
           throw new Error("Could not read package data from GitHub.");
         return (await response.json()) as TourPackage;
@@ -292,6 +304,22 @@ const getDeploymentStatus = async (sha: string) => {
   };
 };
 
+// Cloudflare serves a version.json naming the commit it was built from, so a
+// saved change is live once that commit contains it.
+const getWorkerDeploymentStatus = async (sha: string, deployed?: string) => {
+  if (!/^[a-f0-9]{40}$/i.test(sha))
+    throw new RequestError("Deployment commit is invalid.");
+  if (!deployed || !/^[a-f0-9]{40}$/i.test(deployed))
+    return { state: "pending" as const };
+  if (deployed === sha) return { state: "success" as const };
+  const { status } = await apiRequest<{ status: string }>(
+    `/compare/${sha}...${deployed}?per_page=1`,
+  );
+  return {
+    state: status === "ahead" ? ("success" as const) : ("pending" as const),
+  };
+};
+
 const validateImage = (image: UploadedImage | undefined) => {
   if (!image) return undefined;
   const supported: Record<string, string> = {
@@ -305,7 +333,8 @@ const validateImage = (image: UploadedImage | undefined) => {
     image.base64.length > 4_200_000
   )
     throw new RequestError("Use a JPEG, PNG or WebP image up to 3 MB.");
-  const bytes = Buffer.from(image.base64, "base64");
+  // Only the file signature is checked, so decode just the first bytes.
+  const bytes = Buffer.from(image.base64.slice(0, 24), "base64");
   const valid =
     image.type === "image/jpeg"
       ? bytes[0] === 0xff && bytes[1] === 0xd8
@@ -470,7 +499,10 @@ const handlePackageOrder = async (req: ApiRequest, res: ApiResponse) => {
 
 const handler = async (req: ApiRequest, res: ApiResponse) => {
   const origin = req.headers.origin;
-  const allowedOrigin = process.env.ALLOWED_ORIGIN || "http://localhost:5173";
+  const allowedOrigin =
+    origin && origin === req.selfOrigin
+      ? origin
+      : process.env.ALLOWED_ORIGIN || "http://localhost:5173";
   if (origin && origin !== allowedOrigin)
     return json(res, 403, { error: "This origin is not allowed." });
   if (
@@ -504,11 +536,11 @@ const handler = async (req: ApiRequest, res: ApiResponse) => {
         req.body.password !== process.env.ADMIN_PASSWORD
       )
         return json(res, 401, { error: "Incorrect password." });
-      setCookie(res, issueSession(), 60 * 60 * 12);
+      setCookie(res, issueSession(), 60 * 60 * 12, Boolean(req.selfOrigin));
       return json(res, 200, { data: true });
     }
     if (pathname === "/auth/logout" && req.method === "POST") {
-      setCookie(res, "", 0);
+      setCookie(res, "", 0, Boolean(req.selfOrigin));
       return json(res, 200, { data: true });
     }
     if (pathname === "/deploy/status" && req.method === "GET") {
@@ -520,7 +552,11 @@ const handler = async (req: ApiRequest, res: ApiResponse) => {
         "sha",
       );
       if (!sha) throw new RequestError("A commit SHA is required.");
-      return json(res, 200, { data: await getDeploymentStatus(sha) });
+      return json(res, 200, {
+        data: req.deployedCommit
+          ? await getWorkerDeploymentStatus(sha, await req.deployedCommit())
+          : await getDeploymentStatus(sha),
+      });
     }
     if (pathname === "/packages/order")
       return await handlePackageOrder(req, res);

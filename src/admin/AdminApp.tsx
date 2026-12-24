@@ -374,12 +374,11 @@ const AdminApp = () => {
             <div>
               <strong>
                 {deployment.state === "pending" &&
-                  "Waiting for Pages deployment…"}
-                {deployment.state === "running" && "GitHub Pages is deploying…"}
-                {deployment.state === "success" &&
-                  "GitHub Pages deployment succeeded."}
+                  "Waiting for the website to deploy…"}
+                {deployment.state === "running" && "The website is deploying…"}
+                {deployment.state === "success" && "Your change is live."}
                 {deployment.state === "failure" &&
-                  "GitHub Pages deployment failed."}
+                  "The website deployment failed."}
               </strong>
               {deploymentError && <p>{deploymentError}</p>}
             </div>

@@ -16,5 +16,11 @@
     "noUnusedParameters": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "api/**/*.ts", "serverless/**/*.ts", "vite.config.ts"]
+  "include": [
+    "src",
+    "api/**/*.ts",
+    "serverless/**/*.ts",
+    "worker/**/*.ts",
+    "vite.config.ts"
+  ]
 }

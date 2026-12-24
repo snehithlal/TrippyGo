@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trippygo",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  // Secrets (GITHUB_TOKEN, ADMIN_PASSWORD, SESSION_SECRET) are set with
+  // `npx wrangler secret put <NAME>`, never here.
+  "vars": {
+    "GITHUB_OWNER": "snehithlal",
+    "GITHUB_REPO": "TrippyGo",
+    "GITHUB_BRANCH": "main",
+  },
+}

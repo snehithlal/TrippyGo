@@ -21,3 +21,7 @@ Visit us on [Instagram](https://www.instagram.com/_trippy_go/) or [message us on
 - [Deployment and rollback runbook](docs/deployment-runbook.md)
 - [Hosting and scaling plan](docs/hosting-and-scale.md)
 - [How packages and admin work](docs/admin-operations.md)
+
+## Cloudflare hosting
+
+See [docs/cloudflare-deployment.md](docs/cloudflare-deployment.md).

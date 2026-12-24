@@ -14,8 +14,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"serverless/**/*.ts\" \"scripts/**/*.{mjs,tsx}\" \"data/**/*.json\" \"docs/**/*.md\" \".github/**/*.yml\" README.md index.html eslint.config.mjs \"*.ts\" \"*.json\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"serverless/**/*.ts\" \"scripts/**/*.{mjs,tsx}\" \"data/**/*.json\" \"docs/**/*.md\" \".github/**/*.yml\" README.md index.html eslint.config.mjs \"*.ts\" \"*.json\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"serverless/**/*.ts\" \"worker/**/*.ts\" \"scripts/**/*.{mjs,tsx}\" \"data/**/*.json\" \"docs/**/*.md\" \".github/**/*.yml\" README.md index.html eslint.config.mjs \"*.ts\" \"*.json\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"serverless/**/*.ts\" \"worker/**/*.ts\" \"scripts/**/*.{mjs,tsx}\" \"data/**/*.json\" \"docs/**/*.md\" \".github/**/*.yml\" README.md index.html eslint.config.mjs \"*.ts\" \"*.json\"",
+    "build:cloudflare": "VITE_CONTENT_API_URL=/api VITE_LOCAL_ADMIN=false VITE_LOCAL_ADMIN_PASSWORD= npm run build && node scripts/cloudflare-postbuild.mjs",
+    "deploy": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
@@ -39,6 +41,7 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.70.1",
     "vite": "^8.4.6",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.2",
+    "wrangler": "^4.177.0"
   }
 }
