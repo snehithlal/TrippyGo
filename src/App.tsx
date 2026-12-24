@@ -52,31 +52,31 @@ const LandingPage = () => {
     <>
       <SiteHeader />
       <main id="main">
-        <section
-          className={cx("container", "hero-layout")}
-          aria-labelledby="hero-title"
-        >
-          <div className={cx("hero-copy")}>
-            <h1 id="hero-title">
-              A little further.
-              <br />A little more <em>alive.</em>
-            </h1>
-            <p>
-              Thoughtfully planned trips across India and beyond, shaped around
-              your dates, your people and your budget.
-            </p>
-            <div className={cx("hero-actions")}>
-              <Link className={cx("button", "button-green")} to="/packages">
-                Explore trips <ArrowRight size={18} />
-              </Link>
-              <a
-                className={cx("text-link")}
-                href={generalEnquiryUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={17} /> Plan with us
-              </a>
+        <section className={cx("hero")} aria-labelledby="hero-title">
+          <img src={assetUrl("./images/hero-bg.webp")} alt="" />
+          <div className={cx("container", "hero-layout")}>
+            <div className={cx("hero-copy")}>
+              <h1 id="hero-title">
+                A little further.
+                <br />A little more <em>alive.</em>
+              </h1>
+              <p>
+                Thoughtfully planned trips across India and beyond, shaped
+                around your dates, your people and your budget.
+              </p>
+              <div className={cx("hero-actions")}>
+                <Link className={cx("button", "button-gold")} to="/packages">
+                  Explore trips <ArrowRight size={18} />
+                </Link>
+                <a
+                  className={cx("text-link")}
+                  href={generalEnquiryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={17} /> Plan with us
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -169,7 +169,7 @@ const LandingPage = () => {
             <h2 id="contact-title">Where to next?</h2>
             <p>Tell us where your mind wanders. We’ll help you get there.</p>
             <a
-              className={cx("button", "button-green")}
+              className={cx("button", "button-gold")}
               href={generalEnquiryUrl}
               target="_blank"
               rel="noreferrer"
@@ -211,24 +211,8 @@ const ScrollToTop = () => {
   return null;
 };
 
-const BackgroundCanvas = () => {
-  const { pathname } = useLocation();
-  return (
-    <div
-      className={cx(
-        "page-backdrop",
-        pathname.startsWith("/packages") && "page-backdrop-short",
-      )}
-      aria-hidden="true"
-    >
-      <img src={assetUrl("./images/hero-bg.webp")} alt="" />
-    </div>
-  );
-};
-
 const App = () => (
   <>
-    <BackgroundCanvas />
     <ScrollToTop />
     <Routes>
       {adminRoute && (
