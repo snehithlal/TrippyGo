@@ -5,7 +5,7 @@ This document describes the current application flow and package data model. Env
 ## Application architecture
 
 - `src/App.tsx` renders the public landing page and registers the admin page only when `VITE_ADMIN_ROUTE` is configured.
-- `src/components/Packages.tsx` renders the package gallery, filters, package detail dialogs, and enquiry links.
+- `src/components/Packages.tsx` renders the trip list, category links, and sorting. `src/components/PackageDialog.tsx` renders trip details and the enquiry form; `src/utils/enquiry.ts` builds the WhatsApp message.
 - `src/admin/AdminApp.tsx` provides package creation, editing, deletion, ordering, image selection, authentication UI, and deployment status.
 - `src/services/packageRepository.ts` is the frontend boundary for package reads and writes, authentication, and deployment status.
 - `src/types.ts` defines the shared `TourPackage` data shape.

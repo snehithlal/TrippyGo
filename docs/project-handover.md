@@ -32,7 +32,9 @@ flowchart LR
 | Area                                | Purpose                                                                                   |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- |
 | `src/App.tsx`                       | Landing page sections and optional admin route.                                           |
-| `src/components/Packages.tsx`       | Package filters, fare choices, detail dialog, and WhatsApp enquiry.                       |
+| `src/components/Packages.tsx`       | Trip list, category links, sorting, and the `?trip=<id>` link that opens a trip.          |
+| `src/components/PackageDialog.tsx`  | Trip details, fare choice, estimate, and enquiry form.                                    |
+| `src/utils/enquiry.ts`              | Rate, estimate, and WhatsApp message rules.                                               |
 | `src/data/packages.ts`              | Eagerly loads `data/packages/*.json`, removes duplicate IDs, sorts packages, formats INR. |
 | `data/packages/*.json`              | One package record per file; source for the public catalog.                               |
 | `src/admin/AdminApp.tsx`            | Admin login UI, package list/editor, ordering, uploads, and deployment status.            |
@@ -102,7 +104,7 @@ npm run build
 - Images are stored in the repository and are limited to 3 MB per admin upload. Move them to object storage/CDN if repository growth or deployment size becomes a problem.
 - The admin uses a shared password rather than individual accounts/roles. Do not treat a private route as access control.
 - GitHub Pages and Vercel default domains can be cross-site for cookies. A custom website/API sibling-domain setup is documented separately.
-- The sitemap currently lists the homepage because package details are dialogs, not distinct crawlable routes.
+- The sitemap currently lists the homepage because package details are dialogs opened by `?trip=<id>`, not distinct crawlable routes.
 
 ## Maintainer docs
 

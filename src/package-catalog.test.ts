@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatPrice, sortPackages } from "./data/packages";
 import { validatePackageDraft } from "./admin/packageValidation";
 import type { TourPackage } from "./types";
+import { enquiryMessage, estimateTotal } from "./utils/enquiry";
 
 const packageDraft = (overrides: Partial<TourPackage> = {}): TourPackage => ({
   id: "sample-trip",
@@ -73,5 +74,41 @@ describe("package validation", () => {
 
     expect(errors).toHaveProperty("flightIncludedPrice");
     expect(errors).toHaveProperty("coupleStartingPrice");
+  });
+});
+
+describe("trip enquiries", () => {
+  const enquiry = {
+    item: packageDraft({ price: 24499, flightIncludedPrice: 52000 }),
+    rate: "flights" as const,
+    date: "2027-02-14",
+    travellers: "3",
+    customise: false,
+    requests: "",
+  };
+
+  it("sends the chosen fare, date and group size", () => {
+    const message = enquiryMessage(enquiry);
+    expect(message).toContain("Travellers: 3");
+    expect(message).toContain("Preferred departure: 14 Feb 2027");
+    expect(message).toContain("Starting price: ₹52,000 per person");
+    expect(message).toContain("Flights: Included");
+  });
+
+  it("does not attach a unit to an unquoted price", () => {
+    const message = enquiryMessage({
+      ...enquiry,
+      item: packageDraft({ price: null }),
+      rate: "land",
+      date: "",
+    });
+    expect(message).toContain("Starting price: On request\n");
+    expect(message).toContain("Preferred departure: Flexible");
+  });
+
+  it("estimates only per-person totals for a known group size", () => {
+    expect(estimateTotal(enquiry.item, "land", "3")).toBe(73497);
+    expect(estimateTotal(enquiry.item, "land", "10+")).toBeNull();
+    expect(estimateTotal(enquiry.item, "couple", "2")).toBeNull();
   });
 });

@@ -30,9 +30,7 @@ const usePageMotion = () => {
       { threshold: 0.08 },
     );
     document
-      .querySelectorAll(
-        "[data-reveal], .section-heading, .about-copy, .steps > div, .social-card, .contact-panel, .service-grid > a",
-      )
+      .querySelectorAll("[data-reveal]")
       .forEach((element) => observer.observe(element));
     const stop = () => {
       if (preference.matches) {
