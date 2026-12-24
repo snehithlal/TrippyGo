@@ -142,7 +142,31 @@ const setCookie = (
     `trippygo_admin=${value}; Path=/; HttpOnly; Secure; SameSite=${sameOrigin ? "Strict" : "None"}; Max-Age=${maxAge}`,
   );
 };
-const validatePackage = (value: unknown): TourPackage => {
+const packageFields = new Set([
+  "id",
+  "title",
+  "destination",
+  "category",
+  "days",
+  "nights",
+  "badge",
+  "route",
+  "price",
+  "flightIncludedPrice",
+  "region",
+  "forCouples",
+  "coupleStartingPrice",
+  "rateNote",
+  "tags",
+  "displayOrder",
+  "image",
+  "alt",
+  "description",
+  "fullDescription",
+  "features",
+  "itinerary",
+]);
+export const validatePackage = (value: unknown): TourPackage => {
   if (!value || typeof value !== "object")
     throw new RequestError("Package data is invalid.");
   const item = value as Partial<TourPackage>;
@@ -214,7 +238,37 @@ const validatePackage = (value: unknown): TourPackage => {
     )
   )
     throw new RequestError("Package itinerary is invalid.");
-  return item as TourPackage;
+  const fits = (text: unknown, max: number) =>
+    text === undefined || (typeof text === "string" && text.length <= max);
+  const listFits = (list: unknown, count: number, max: number) =>
+    Array.isArray(list) &&
+    list.length <= count &&
+    list.every((entry) => typeof entry === "string" && entry.length <= max);
+  if (
+    item.id!.length > 100 ||
+    !fits(item.category, 40) ||
+    !fits(item.badge, 80) ||
+    !fits(item.route, 180) ||
+    !fits(item.alt, 180) ||
+    !fits(item.image, 500) ||
+    !fits(item.fullDescription, 2000) ||
+    !fits(item.rateNote, 500) ||
+    !listFits(item.features, 6, 80) ||
+    !listFits(item.tags ?? [], 10, 40) ||
+    item.itinerary.length > 60 ||
+    item.itinerary.some(
+      (day) => day.title.length > 100 || day.text.length > 500,
+    )
+  )
+    throw new RequestError(
+      "One or more text fields exceed the allowed length.",
+    );
+  if (!/^(\.\/images\/[\w.-]+|https:\/\/\S+)$/.test(item.image!))
+    throw new RequestError("The cover image address is invalid.");
+  // Keep only the fields a package has, in the order they were sent.
+  return Object.fromEntries(
+    Object.entries(item).filter(([key]) => packageFields.has(key)),
+  ) as unknown as TourPackage;
 };
 const packagePath = (id: string) => `data/packages/${id}.json`;
 
