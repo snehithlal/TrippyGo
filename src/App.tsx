@@ -163,11 +163,6 @@ const LandingPage = () => {
           aria-labelledby="contact-title"
         >
           <div className={cx("contact-panel")} data-reveal>
-            <img
-              src={assetUrl("./images/sunset-stay.webp")}
-              alt=""
-              loading="lazy"
-            />
             <h2 id="contact-title">Where to next?</h2>
             <p>Tell us where your mind wanders. We’ll help you get there.</p>
             <a

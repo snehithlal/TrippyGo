@@ -70,7 +70,7 @@ export const styles = {
   faqs: "[&_details]:border-b [&_details]:border-line [&_summary]:flex [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-5 [&_summary]:py-4.5 [&_summary]:text-base [&_summary]:font-medium [&_summary]:transition-colors [&_summary::-webkit-details-marker]:hidden [&_summary]:hover:text-brand [&_p]:pb-5 [&_p]:pr-8 [&_p]:text-[15px] [&_p]:leading-relaxed [&_p]:text-mute [&_details[open]_p]:animate-detail-open [&_details[open]_.faq-plus]:rotate-45",
   "faq-plus": "text-2xl font-normal leading-none text-brand",
   "contact-panel":
-    "relative isolate overflow-hidden rounded-2xl px-6 py-16 text-center text-white after:absolute after:inset-0 after:-z-10 after:bg-black/55 after:content-[''] md:py-24 [&>img]:absolute [&>img]:inset-0 [&>img]:-z-10 [&>img]:h-full [&>img]:w-full [&>img]:object-cover [&>p]:mb-7 [&>p]:mt-3 [&>p]:text-base [&>p]:text-white",
+    "rounded-2xl bg-forest px-6 py-12 text-center text-cream md:py-14 dark:ring-1 dark:ring-gold/25 [&_a:focus-visible]:outline-gold [&>p]:mb-7 [&>p]:mt-3 [&>p]:text-base [&>p]:text-cream/85",
   footer: "border-t border-line",
   "footer-top":
     "flex flex-col gap-6 pt-9 lg:flex-row lg:items-center lg:justify-between",
