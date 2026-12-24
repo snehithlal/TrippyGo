@@ -44,3 +44,8 @@ change because it shares the site's origin.
   so this needs rework at roughly 35 packages.
 - Sign-in allows five attempts a minute for each address. Cloudflare counts
   these per location and approximately, so the password must still be strong.
+
+## Other hosts
+
+The old Vercel project is paused and disconnected from this repository, so
+admin sign-in works only on the Cloudflare site.
