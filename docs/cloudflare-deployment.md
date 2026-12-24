@@ -19,6 +19,9 @@ Every push to the production branch then deploys, including admin edits.
 
 ## Secrets
 
+These are runtime secrets. Do not add them as build variables under
+**Settings → Builds**, because the running Worker cannot read those.
+
 Add these in the Worker's **Settings → Variables and Secrets**, or with
 `npx wrangler secret put <NAME>`:
 

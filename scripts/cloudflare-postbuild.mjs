@@ -17,7 +17,9 @@ if (siteUrl) {
 }
 
 // Lets the admin page tell when a saved change is live.
-const commit =
-  process.env.WORKERS_CI_COMMIT_SHA ||
-  execSync("git rev-parse HEAD").toString().trim();
+// Manual builds can report a branch name such as "main", so accept only a full hash.
+const ciCommit = process.env.WORKERS_CI_COMMIT_SHA ?? "";
+const commit = /^[a-f0-9]{40}$/i.test(ciCommit)
+  ? ciCommit
+  : execSync("git rev-parse HEAD").toString().trim();
 await writeFile(new URL("version.json", dist), JSON.stringify({ commit }));
